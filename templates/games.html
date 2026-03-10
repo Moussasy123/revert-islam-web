@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Islamic Games &#8211; Revert Into Islam</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --g:#0a3d20;--g2:#166534;--g3:#22c55e;
+  --gold:#d4a017;--gold2:#f0c040;
+  --dark:#050e07;--card:#0f2a18;--card2:#132d1c;
+  --txt:#e8f5e9;--sub:#a7c5ae;
+  --radius:16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Poppins',sans-serif;background:var(--dark);color:var(--txt);min-height:100vh}
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.7rem 2rem;background:rgba(5,14,7,.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(212,160,23,.2)}
+.nav-logo{font-family:'Amiri',serif;font-size:1.4rem;color:var(--gold);text-decoration:none}
+.nav-links{display:flex;gap:1.5rem}
+.nav-links a{color:var(--sub);text-decoration:none;font-size:.85rem;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.page-hero{text-align:center;padding:3rem 1rem 1.5rem;background:linear-gradient(180deg,rgba(10,61,32,.4),transparent)}
+.page-hero h1{font-size:clamp(1.8rem,4vw,2.8rem);color:var(--gold);font-weight:700}
+.page-hero p{color:var(--sub);margin-top:.5rem;font-size:.95rem}
+.games-container{max-width:1100px;margin:0 auto;padding:2rem}
+.game-tabs{display:flex;gap:1rem;margin-bottom:2rem;justify-content:center;flex-wrap:wrap}
+.tab-btn{padding:.7rem 1.8rem;border:2px solid rgba(34,197,94,.3);border-radius:30px;background:var(--card);color:var(--sub);cursor:pointer;font-family:'Poppins',sans-serif;font-size:.9rem;transition:all .2s}
+.tab-btn.active,.tab-btn:hover{background:var(--g2);border-color:var(--g3);color:var(--txt)}
+.game-panel{display:none}
+.game-panel.active{display:block}
+
+/* ── DIFFICULTY SELECTOR ──────────────────────────────────────────────────── */
+.difficulty-bar{display:flex;gap:.7rem;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap}
+.diff-btn{padding:.45rem 1.2rem;border:1px solid rgba(34,197,94,.25);border-radius:20px;background:var(--card);color:var(--sub);cursor:pointer;font-family:'Poppins',sans-serif;font-size:.8rem;transition:all .2s}
+.diff-btn:hover{border-color:var(--g3);color:var(--g3)}
+.diff-btn.active{color:#000;font-weight:700}
+.diff-btn[data-diff="easy"].active{background:#22c55e;border-color:#22c55e}
+.diff-btn[data-diff="medium"].active{background:#f0c040;border-color:#f0c040}
+.diff-btn[data-diff="hard"].active{background:#ef4444;border-color:#ef4444}
+
+/* ── WORDLE GAME ──────────────────────────────────────────────────────────── */
+.wordle-wrap{max-width:500px;margin:0 auto}
+.wordle-info{background:var(--card);border:1px solid rgba(212,160,23,.2);border-radius:var(--radius);padding:1.2rem 1.5rem;margin-bottom:1.5rem;text-align:center}
+.wordle-info .clue-label{font-size:.75rem;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem}
+.wordle-info .clue-text{color:var(--gold2);font-size:1rem;font-style:italic;line-height:1.5}
+.wordle-board{display:flex;flex-direction:column;gap:.5rem;align-items:center;margin-bottom:1.5rem}
+.wordle-row{display:flex;gap:.5rem}
+.wordle-cell{width:52px;height:52px;border:2px solid rgba(34,197,94,.3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;text-transform:uppercase;transition:background .3s,border-color .3s;background:var(--card2)}
+.wordle-cell.current-row{border-color:rgba(212,160,23,.5)}
+.wordle-cell.correct{background:#16a34a;border-color:#16a34a;color:#fff}
+.wordle-cell.present{background:#ca8a04;border-color:#ca8a04;color:#fff}
+.wordle-cell.absent{background:#374151;border-color:#374151;color:#9ca3af}
+.wordle-cell.filled{border-color:var(--g3)}
+.wordle-keyboard{display:flex;flex-direction:column;gap:.4rem;align-items:center}
+.kb-row{display:flex;gap:.3rem}
+.kb-key{min-width:36px;height:44px;border:none;border-radius:6px;background:#1f2d23;color:var(--txt);font-family:'Poppins',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:background .15s;padding:0 .4rem}
+.kb-key:hover{background:#2d4a35}
+.kb-key.wide{min-width:54px;font-size:.7rem}
+.kb-key.correct{background:#16a34a!important;color:#fff}
+.kb-key.present{background:#ca8a04!important;color:#fff}
+.kb-key.absent{background:#374151!important;color:#9ca3af}
+.wordle-status{text-align:center;min-height:2.5rem;margin-bottom:1rem}
+.wordle-status .msg{font-size:1rem;padding:.5rem 1.2rem;border-radius:30px;display:inline-block}
+.msg.win{background:rgba(34,197,94,.2);color:var(--g3);border:1px solid rgba(34,197,94,.3)}
+.msg.lose{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.msg.info{background:rgba(212,160,23,.15);color:var(--gold2);border:1px solid rgba(212,160,23,.2)}
+.game-btn{display:inline-block;padding:.6rem 1.6rem;border:none;border-radius:25px;background:linear-gradient(135deg,var(--g),var(--g2));color:var(--gold);font-family:'Poppins',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;margin-top:.5rem}
+.game-btn:hover{background:linear-gradient(135deg,var(--g2),var(--g));transform:translateY(-2px)}
+.score-bar{display:flex;gap:1.5rem;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap}
+.score-item{text-align:center;background:var(--card);border:1px solid rgba(34,197,94,.15);border-radius:12px;padding:.7rem 1.2rem}
+.score-item .s-val{font-size:1.5rem;font-weight:700;color:var(--gold)}
+.score-item .s-lbl{font-size:.7rem;color:var(--sub);text-transform:uppercase;letter-spacing:.06em}
+.diff-badge{display:inline-block;padding:.2rem .7rem;border-radius:12px;font-size:.7rem;font-weight:700;margin-left:.5rem}
+.diff-badge.easy{background:#166534;color:#22c55e}
+.diff-badge.medium{background:#713f12;color:#f0c040}
+.diff-badge.hard{background:#7f1d1d;color:#f87171}
+
+/* ── PUZZLE GAME ──────────────────────────────────────────────────────────── */
+.puzzle-wrap{max-width:700px;margin:0 auto}
+.puzzle-question{background:var(--card);border:1px solid rgba(212,160,23,.25);border-radius:var(--radius);padding:2rem;margin-bottom:1.5rem;text-align:center;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.puzzle-q-num{font-size:.75rem;color:var(--sub);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.8rem}
+.puzzle-q-text{font-size:1.1rem;color:var(--txt);line-height:1.6;font-weight:500}
+.puzzle-q-arabic{font-family:'Amiri',serif;font-size:1.6rem;color:var(--gold2);direction:rtl;margin-top:.8rem;line-height:1.7}
+.puzzle-options{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.5rem}
+@media(max-width:500px){.puzzle-options{grid-template-columns:1fr}}
+.puzzle-opt{padding:1rem 1.2rem;border:2px solid rgba(34,197,94,.2);border-radius:var(--radius);background:var(--card2);color:var(--txt);font-family:'Poppins',sans-serif;font-size:.9rem;cursor:pointer;transition:all .2s;text-align:left;line-height:1.4}
+.puzzle-opt:hover:not(:disabled){border-color:var(--g3);background:rgba(34,197,94,.08);transform:translateY(-2px)}
+.puzzle-opt.correct{border-color:#22c55e;background:rgba(34,197,94,.15);color:#22c55e}
+.puzzle-opt.wrong{border-color:#ef4444;background:rgba(239,68,68,.1);color:#f87171}
+.puzzle-opt:disabled{cursor:default}
+.puzzle-explanation{background:rgba(212,160,23,.08);border:1px solid rgba(212,160,23,.2);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1rem;font-size:.85rem;color:var(--gold2);line-height:1.6;display:none}
+.puzzle-explanation.show{display:block}
+.puzzle-progress{height:4px;background:rgba(34,197,94,.15);border-radius:2px;margin-bottom:1.5rem;overflow:hidden}
+.puzzle-progress-fill{height:100%;background:linear-gradient(90deg,var(--g3),var(--gold));border-radius:2px;transition:width .4s ease}
+.puzzle-controls{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.puzzle-result{text-align:center;padding:2rem;background:var(--card);border-radius:var(--radius);border:1px solid rgba(212,160,23,.2)}
+.puzzle-result .final-score{font-size:3rem;font-weight:700;color:var(--gold);margin:.5rem 0}
+.puzzle-result .final-msg{color:var(--sub);margin-bottom:1.5rem;font-size:.95rem;line-height:1.6}
+.streak-fire{font-size:1.2rem;margin-left:.3rem}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo">&#x2627; Revert Into Islam</a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/#lessons">Lessons</a>
+    <a href="/#news">News</a>
+    <a href="/games" class="active">Games</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <h1>&#x1F3AE; Islamic Games</h1>
+  <p>Learn and reinforce your Islamic knowledge through fun challenges &mdash; beginner to advanced</p>
+</div>
+
+<div class="games-container">
+
+  <div class="game-tabs">
+    <button class="tab-btn active" onclick="switchTab('wordle')">&#x1F4DD; Islamic Wordle</button>
+    <button class="tab-btn" onclick="switchTab('puzzle')">&#x1F9E9; Knowledge Puzzle</button>
+  </div>
+
+  <!-- ══════════════════════ WORDLE PANEL ══════════════════════ -->
+  <div class="game-panel active" id="panel-wordle">
+    <div class="wordle-wrap">
+
+      <div class="difficulty-bar">
+        <button class="diff-btn active" data-diff="easy" onclick="setWordleDiff('easy')">&#x1F331; Easy (4 letters, 7 tries)</button>
+        <button class="diff-btn" data-diff="medium" onclick="setWordleDiff('medium')">&#x26A1; Medium (5 letters, 6 tries)</button>
+        <button class="diff-btn" data-diff="hard" onclick="setWordleDiff('hard')">&#x1F525; Hard (6 letters, 5 tries)</button>
+      </div>
+
+      <div class="score-bar">
+        <div class="score-item"><div class="s-val" id="w-wins">0</div><div class="s-lbl">Wins</div></div>
+        <div class="score-item"><div class="s-val" id="w-streak">0</div><div class="s-lbl">Streak &#x1F525;</div></div>
+        <div class="score-item"><div class="s-val" id="w-played">0</div><div class="s-lbl">Played</div></div>
+      </div>
+
+      <div class="wordle-info">
+        <div class="clue-label">Clue <span class="diff-badge easy" id="w-diff-badge">Easy</span></div>
+        <div class="clue-text" id="wordle-clue">Loading...</div>
+      </div>
+
+      <div class="wordle-status" id="wordle-status"></div>
+
+      <div class="wordle-board" id="wordle-board"></div>
+
+      <div style="text-align:center;margin-bottom:1rem">
+        <button class="game-btn" id="wordle-new-btn" onclick="startNewWordleGame()" style="display:none">New Word &#x27A1;</button>
+      </div>
+
+      <div class="wordle-keyboard" id="wordle-keyboard">
+        <div class="kb-row" id="kb-row-1"></div>
+        <div class="kb-row" id="kb-row-2"></div>
+        <div class="kb-row" id="kb-row-3"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════ PUZZLE PANEL ══════════════════════ -->
+  <div class="game-panel" id="panel-puzzle">
+    <div class="puzzle-wrap">
+
+      <div class="difficulty-bar">
+        <button class="diff-btn active" data-diff="easy" onclick="setPuzzleDiff('easy')">&#x1F331; Beginner</button>
+        <button class="diff-btn" data-diff="medium" onclick="setPuzzleDiff('medium')">&#x26A1; Intermediate</button>
+        <button class="diff-btn" data-diff="hard" onclick="setPuzzleDiff('hard')">&#x1F525; Advanced</button>
+      </div>
+
+      <div class="score-bar">
+        <div class="score-item"><div class="s-val" id="p-score">0</div><div class="s-lbl">Score</div></div>
+        <div class="score-item"><div class="s-val" id="p-streak">0</div><div class="s-lbl">Streak &#x1F525;</div></div>
+        <div class="score-item"><div class="s-val" id="p-qnum">0</div><div class="s-lbl">Question</div></div>
+      </div>
+
+      <div class="puzzle-progress"><div class="puzzle-progress-fill" id="p-progress" style="width:0%"></div></div>
+
+      <div class="puzzle-question" id="puzzle-question">
+        <div class="puzzle-q-num" id="p-q-num">Question 1</div>
+        <div class="puzzle-q-text" id="p-q-text">Press Start to begin</div>
+        <div class="puzzle-q-arabic" id="p-q-arabic" style="display:none"></div>
+      </div>
+
+      <div class="puzzle-explanation" id="p-explanation"></div>
+
+      <div class="puzzle-options" id="puzzle-options">
+        <button class="puzzle-opt" onclick="answerPuzzle(0)" id="opt-0"></button>
+        <button class="puzzle-opt" onclick="answerPuzzle(1)" id="opt-1"></button>
+        <button class="puzzle-opt" onclick="answerPuzzle(2)" id="opt-2"></button>
+        <button class="puzzle-opt" onclick="answerPuzzle(3)" id="opt-3"></button>
+      </div>
+
+      <div class="puzzle-controls">
+        <button class="game-btn" onclick="startPuzzle()">&#x25B6; Start / Restart</button>
+        <button class="game-btn" id="p-next-btn" onclick="nextPuzzleQ()" style="display:none">Next &#x27A1;</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// ── WORDLE DATA ─────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════════════════
+var WORDLE_WORDS = {
+  easy: [  // 4-letter Islamic words
+    {word:"ADAM", clue:"The first prophet and first human created by Allah"},
+    {word:"HAJJ", clue:"Annual pilgrimage to Mecca, one of the Five Pillars"},
+    {word:"DEEN", clue:"Arabic word meaning religion or way of life"},
+    {word:"NOOR", clue:"Arabic word meaning light — also a name"},
+    {word:"IMAN", clue:"Arabic word meaning faith or belief"},
+    {word:"DAWA", clue:"Invitation to Islam; calling others to the faith"},
+    {word:"WUDU", clue:"Ritual purification with water before prayer"},
+    {word:"DUAS", clue:"Plural of supplication — personal prayers to Allah"},
+    {word:"IBAD", clue:"Arabic root meaning worshippers or servants of Allah"},
+    {word:"NAFS", clue:"The self or soul in Islamic psychology"},
+    {word:"RIBA", clue:"Usury or interest — forbidden (haram) in Islam"},
+    {word:"ZIKR", clue:"Remembrance of Allah through repeated phrases"},
+    {word:"AQSA", clue:"Al-______: the third holiest mosque, in Jerusalem"},
+    {word:"HIAB", clue:"Modest head covering worn by Muslim women"},
+    {word:"ZAAD", clue:"Arabic word for provisions or sustenance"},
+  ],
+  medium: [ // 5-letter Islamic words
+    {word:"ALLAH", clue:"The Arabic word for God — used in all Muslim prayers"},
+    {word:"QURAN", clue:"The holy book of Islam, revealed to Prophet Muhammad ﷺ"},
+    {word:"SALAH", clue:"The five daily prayers — second Pillar of Islam"},
+    {word:"ZAKAT", clue:"Obligatory annual charity — third Pillar of Islam"},
+    {word:"SAWAB", clue:"Spiritual reward earned for good deeds"},
+    {word:"HALAL", clue:"What is permissible and lawful in Islam"},
+    {word:"HARAM", clue:"What is forbidden and unlawful in Islam"},
+    {word:"JIHAD", clue:"Striving in the way of Allah; internal or external struggle"},
+    {word:"MASJD", clue:"Short for Masjid — the house of worship in Islam"},
+    {word:"SALAM", clue:"Arabic word for peace, used in the Islamic greeting"},
+    {word:"RAMAD", clue:"The holy month of fasting — first 5 letters"},
+    {word:"KAABA", clue:"The cuboid structure in Mecca that Muslims face in prayer"},
+    {word:"SURAT", clue:"A chapter of the Quran"},
+    {word:"NIYYAH",clue:"Intention before performing any act of worship"},
+    {word:"JANAH", clue:"Paradise — the eternal reward for believers"},
+    {word:"TAWBA", clue:"Repentance — turning back to Allah with sincere regret"},
+    {word:"IHRAM", clue:"White garment worn by pilgrims during Hajj or Umrah"},
+    {word:"HADIS", clue:"Singular of Hadith — recorded sayings of the Prophet ﷺ"},
+    {word:"TAFSIR",clue:"Detailed interpretation and explanation of the Quran"},
+    {word:"SABR", clue:"Patience and perseverance — greatly rewarded in Islam"},
+  ],
+  hard: [  // 6-letter Islamic words
+    {word:"TAWHID", clue:"The oneness of Allah — the core principle of Islamic belief"},
+    {word:"SADAQAH",clue:"Voluntary charity given for the sake of Allah"},
+    {word:"SUNNAH", clue:"The way of the Prophet ﷺ — his actions, sayings, approvals"},
+    {word:"SHAHAD", clue:"First 6 letters: the Declaration of Faith in Islam"},
+    {word:"HIDAYA", clue:"Divine guidance that Allah grants to those who seek it"},
+    {word:"GHAIBAH",clue:"The unseen — things hidden from human perception"},
+    {word:"TAQWAH", clue:"God-consciousness and piety — often translated as fear of Allah"},
+    {word:"BASMALA",clue:"Saying 'Bismillah ir-Rahman ir-Rahim' — first 7 letters"},
+    {word:"AKHIRA", clue:"The afterlife — eternal life that follows death"},
+    {word:"BARZAK", clue:"The intermediate realm between death and resurrection"},
+    {word:"FIRDAW", clue:"The highest level of Paradise in Islamic belief"},
+    {word:"MAWDUD", clue:"Root of Mawdudi — means 'loved one' in Arabic"},
+    {word:"SIRATH", clue:"The straight path — also the bridge over Hell on Judgment Day"},
+    {word:"TABLIGH",clue:"Conveying the message of Islam to others"},
+    {word:"NASKAH", clue:"Abrogation in Quranic sciences — cancellation of earlier rulings"},
+  ]
+};
+
+// current wordle state
+var wDiff = 'easy';
+var wWord = '';
+var wClue = '';
+var wMaxTries = 7;
+var wWordLen = 4;
+var wCurrentRow = 0;
+var wCurrentCol = 0;
+var wGrid = [];
+var wGameOver = false;
+var wWins = 0, wStreak = 0, wPlayed = 0;
+
+function setWordleDiff(diff) {
+  wDiff = diff;
+  document.querySelectorAll('#panel-wordle .diff-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelector('#panel-wordle .diff-btn[data-diff="'+diff+'"]').classList.add('active');
+  var cfg = {easy:{len:4,tries:7,label:'Easy',cls:'easy'}, medium:{len:5,tries:6,label:'Medium',cls:'medium'}, hard:{len:6,tries:5,label:'Hard',cls:'hard'}};
+  var c = cfg[diff];
+  wWordLen = c.len; wMaxTries = c.tries;
+  var badge = document.getElementById('w-diff-badge');
+  badge.textContent = c.label;
+  badge.className = 'diff-badge '+c.cls;
+  startNewWordleGame();
+}
+
+function startNewWordleGame() {
+  var pool = WORDLE_WORDS[wDiff];
+  var pick = pool[Math.floor(Math.random()*pool.length)];
+  wWord = pick.word.toUpperCase().substring(0, wWordLen);
+  wClue = pick.clue;
+  wCurrentRow = 0; wCurrentCol = 0; wGameOver = false;
+  wGrid = [];
+  for(var r=0;r<wMaxTries;r++){
+    wGrid.push([]);
+    for(var c=0;c<wWordLen;c++) wGrid[r].push('');
+  }
+  document.getElementById('wordle-clue').textContent = wClue;
+  document.getElementById('wordle-status').innerHTML = '';
+  document.getElementById('wordle-new-btn').style.display = 'none';
+  renderWordleBoard();
+  resetKeyboard();
+}
+
+function renderWordleBoard() {
+  var board = document.getElementById('wordle-board');
+  board.innerHTML = '';
+  for(var r=0;r<wMaxTries;r++){
+    var row = document.createElement('div');
+    row.className = 'wordle-row';
+    row.id = 'wrow-'+r;
+    for(var c=0;c<wWordLen;c++){
+      var cell = document.createElement('div');
+      cell.className = 'wordle-cell';
+      if(r===wCurrentRow) cell.classList.add('current-row');
+      cell.id = 'wc-'+r+'-'+c;
+      cell.textContent = wGrid[r][c];
+      if(wGrid[r][c]) cell.classList.add('filled');
+      row.appendChild(cell);
+    }
+    board.appendChild(row);
+  }
+}
+
+var KB_ROWS = [
+  ['Q','W','E','R','T','Y','U','I','O','P'],
+  ['A','S','D','F','G','H','J','K','L'],
+  ['ENTER','Z','X','C','V','B','N','M','DEL']
+];
+
+function resetKeyboard() {
+  KB_ROWS.forEach(function(keys, ri){
+    var rowEl = document.getElementById('kb-row-'+(ri+1));
+    rowEl.innerHTML='';
+    keys.forEach(function(k){
+      var btn = document.createElement('button');
+      btn.className = 'kb-key' + (k.length>1?' wide':'');
+      btn.textContent = k==='DEL'?'&#9003;':k;
+      btn.innerHTML = k==='DEL'?'&#9003;':k;
+      btn.dataset.key = k;
+      btn.onclick = function(){ handleWordleKey(k); };
+      rowEl.appendChild(btn);
+    });
+  });
+}
+
+function handleWordleKey(key) {
+  if(wGameOver) return;
+  if(key==='ENTER'){
+    if(wCurrentCol < wWordLen){ showWordleMsg('Not enough letters!','info'); return; }
+    submitWordleGuess();
+  } else if(key==='DEL'){
+    if(wCurrentCol>0){
+      wCurrentCol--;
+      wGrid[wCurrentRow][wCurrentCol]='';
+      updateCell(wCurrentRow, wCurrentCol, '');
+    }
+  } else {
+    if(wCurrentCol < wWordLen){
+      wGrid[wCurrentRow][wCurrentCol]=key;
+      updateCell(wCurrentRow, wCurrentCol, key);
+      wCurrentCol++;
+    }
+  }
+}
+
+function updateCell(r,c,val) {
+  var cell = document.getElementById('wc-'+r+'-'+c);
+  if(cell){ cell.textContent=val; cell.classList.toggle('filled', val!==''); }
+}
+
+function submitWordleGuess() {
+  var guess = wGrid[wCurrentRow].join('');
+  var result = evaluateGuess(guess, wWord);
+  // animate and color
+  result.forEach(function(res, c){
+    var cell = document.getElementById('wc-'+wCurrentRow+'-'+c);
+    setTimeout(function(){
+      cell.classList.remove('current-row');
+      cell.classList.add(res);
+    }, c*120);
+  });
+  // update keyboard colors
+  setTimeout(function(){
+    updateKeyboard(guess, result);
+    if(guess===wWord){
+      wGameOver=true; wWins++; wStreak++; wPlayed++;
+      updateWordleStats();
+      setTimeout(function(){ showWordleMsg('&#x1F389; MashaAllah! You got it: '+wWord, 'win'); document.getElementById('wordle-new-btn').style.display='inline-block'; }, 600);
+    } else {
+      wCurrentRow++;
+      if(wCurrentRow>=wMaxTries){
+        wGameOver=true; wStreak=0; wPlayed++;
+        updateWordleStats();
+        setTimeout(function(){ showWordleMsg('The word was: '+wWord, 'lose'); document.getElementById('wordle-new-btn').style.display='inline-block'; }, 600);
+      } else {
+        wCurrentCol=0;
+        // mark new current row
+        for(var c2=0;c2<wWordLen;c2++){
+          var nc=document.getElementById('wc-'+wCurrentRow+'-'+c2);
+          if(nc) nc.classList.add('current-row');
+        }
+      }
+    }
+  }, wWordLen*120+300);
+}
+
+function evaluateGuess(guess, target) {
+  var res=[];
+  var remaining={};
+  for(var i=0;i<target.length;i++){
+    remaining[target[i]]=(remaining[target[i]]||0)+1;
+  }
+  // first pass: correct
+  for(var i=0;i<guess.length;i++){
+    if(guess[i]===target[i]){ res[i]='correct'; remaining[target[i]]--; }
+    else res[i]=null;
+  }
+  // second pass: present/absent
+  for(var i=0;i<guess.length;i++){
+    if(res[i]) continue;
+    if(remaining[guess[i]]>0){ res[i]='present'; remaining[guess[i]]--; }
+    else res[i]='absent';
+  }
+  return res;
+}
+
+function updateKeyboard(guess, result) {
+  var priority={correct:3,present:2,absent:1};
+  for(var i=0;i<guess.length;i++){
+    var letter=guess[i];
+    var btn=document.querySelector('.kb-key[data-key="'+letter+'"]');
+    if(!btn) continue;
+    var cur=btn.classList.contains('correct')?3:btn.classList.contains('present')?2:btn.classList.contains('absent')?1:0;
+    var nw=priority[result[i]]||0;
+    if(nw>cur){ ['correct','present','absent'].forEach(function(c){btn.classList.remove(c);}); btn.classList.add(result[i]); }
+  }
+}
+
+function showWordleMsg(text, type) {
+  var el=document.getElementById('wordle-status');
+  el.innerHTML='<span class="msg '+type+'">'+text+'</span>';
+}
+
+function updateWordleStats() {
+  document.getElementById('w-wins').textContent=wWins;
+  document.getElementById('w-streak').textContent=wStreak;
+  document.getElementById('w-played').textContent=wPlayed;
+}
+
+// keyboard input
+document.addEventListener('keydown', function(e){
+  if(document.getElementById('panel-wordle').classList.contains('active')){
+    var k=e.key.toUpperCase();
+    if(k==='ENTER') handleWordleKey('ENTER');
+    else if(k==='BACKSPACE') handleWordleKey('DEL');
+    else if(/^[A-Z]$/.test(k)) handleWordleKey(k);
+  }
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ── PUZZLE DATA ─────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════════════════
+var PUZZLE_QUESTIONS = {
+  easy: [
+    {q:"How many times do Muslims pray each day?", opts:["Three","Five","Seven","Two"], ans:1, explain:"Muslims perform Salah five times a day: Fajr, Dhuhr, Asr, Maghrib, and Isha."},
+    {q:"What is the first word of the Quran revealed to Prophet Muhammad ﷺ?", opts:["Bismillah","Alhamdulillah","Iqra","Subhanallah"], ans:2, explain:"The first word revealed was 'Iqra' (Read/Recite) — from Surah Al-Alaq (96:1)."},
+    {q:"How many pillars does Islam have?", opts:["Three","Four","Five","Six"], ans:2, explain:"Islam has Five Pillars: Shahada, Salah, Zakat, Sawm, and Hajj."},
+    {q:"What is the holy book of Islam called?", opts:["Torah","Bible","Quran","Zabur"], ans:2, explain:"The Quran is the holy book of Islam, revealed to Prophet Muhammad ﷺ."},
+    {q:"In which city was the Prophet Muhammad ﷺ born?", opts:["Medina","Jerusalem","Mecca","Taif"], ans:2, explain:"The Prophet ﷺ was born in Mecca, in modern-day Saudi Arabia."},
+    {q:"What does 'Salaam' mean?", opts:["Hello","Peace","Goodbye","Welcome"], ans:1, explain:"Salaam means 'peace'. The full greeting is 'As-salamu Alaykum' — Peace be upon you."},
+    {q:"What is Fajr?", opts:["The noon prayer","The night prayer","The dawn prayer","The sunset prayer"], ans:2, explain:"Fajr is the dawn prayer — the first of the five daily prayers, performed before sunrise."},
+    {q:"What do Muslims say before eating?", opts:["Alhamdulillah","Bismillah","Inshallah","Mashallah"], ans:1, explain:"Muslims say 'Bismillah' (In the name of Allah) before eating or drinking."},
+    {q:"During which month do Muslims fast?", opts:["Muharram","Rajab","Shawwal","Ramadan"], ans:3, explain:"Muslims fast during Ramadan, the ninth month of the Islamic calendar."},
+    {q:"What is the direction Muslims face during prayer?", opts:["East","West","Towards Mecca (Qibla)","North"], ans:2, explain:"Muslims face the Qibla — the direction of the Kaaba in Mecca — during prayer."},
+  ],
+  medium: [
+    {q:"How many chapters (Surahs) are in the Quran?", opts:["99","100","114","120"], ans:2, explain:"The Quran has 114 Surahs (chapters), beginning with Al-Fatiha and ending with An-Nas."},
+    {q:"What is the meaning of 'Zakat'?", opts:["Prayer","Pilgrimage","Purification/Growth","Fasting"], ans:2, explain:"Zakat means purification and growth. It is 2.5% of savings given to those in need each year."},
+    {q:"Which angel brought revelation to Prophet Muhammad ﷺ?", opts:["Mikail","Jibreel","Israfil","Izrail"], ans:1, explain:"Angel Jibreel (Gabriel) brought the Quranic revelations to Prophet Muhammad ﷺ."},
+    {q:"What is the first Surah of the Quran?", opts:["Al-Baqarah","Al-Ikhlas","Al-Fatiha","Al-Kahf"], ans:2, explain:"Al-Fatiha (The Opening) is the first Surah of the Quran and is recited in every rak'ah of prayer."},
+    {q:"How many times does a Muslim prostrate (sujood) in each rak'ah?", opts:["Once","Twice","Three times","Four times"], ans:1, explain:"Each rak'ah contains two prostrations (sujood) — bowing forehead to the ground."},
+    {q:"What is 'Istighfar'?", opts:["Praising Allah","Seeking forgiveness","Making dua","Reading Quran"], ans:1, explain:"Istighfar is seeking forgiveness from Allah, often by saying 'Astaghfirullah'."},
+    {q:"Which prophet built the Kaaba with his son?", opts:["Muhammad ﷺ","Musa (Moses)","Ibrahim (Abraham) with Ismail","Sulaiman (Solomon)"], ans:2, explain:"Prophet Ibrahim (Abraham) and his son Ismail built the Kaaba as the House of Allah."},
+    {q:"What is 'Sadaqah Jariyah'?", opts:["Obligatory charity","Ongoing/continuing charity whose reward continues after death","Fasting on Mondays","Night prayer"], ans:1, explain:"Sadaqah Jariyah is ongoing charity — like building a well or school — whose reward continues after you die."},
+    {q:"What is the Night of Power (Laylat al-Qadr)?", opts:["The night before Eid","A night in Ramadan better than 1000 months","The night of the Prophet's birth","The first night of Muharram"], ans:1, explain:"Laylat al-Qadr is in the last 10 nights of Ramadan and is better than 1000 months of worship."},
+    {q:"What does 'Mashallah' express?", opts:["A greeting","Appreciation and acknowledging Allah's blessings","Asking for help","Expressing sadness"], ans:1, explain:"Mashallah (What Allah has willed) is said to express joy, appreciation, and acknowledgement of Allah's blessings."},
+  ],
+  hard: [
+    {q:"What is the Arabic term for the Islamic legal ruling system?", opts:["Tafsir","Hadith","Fiqh","Aqeedah"], ans:2, explain:"Fiqh is Islamic jurisprudence — the study of Islamic law derived from the Quran and Sunnah."},
+    {q:"What term describes the abrogation of earlier Quranic verses by later ones?", opts:["Ijaz","Naskh","Ijma","Qiyas"], ans:1, explain:"Naskh (abrogation) refers to the cancellation of earlier Quranic rulings by later ones, within the Quran itself."},
+    {q:"Which hadith collection is considered the most authentic after Sahih Bukhari?", opts:["Sunan Abu Dawud","Sahih Muslim","Jami al-Tirmidhi","Sunan Ibn Majah"], ans:1, explain:"Sahih Muslim, compiled by Imam Muslim ibn al-Hajjaj, is considered the second most authentic hadith collection."},
+    {q:"What is the 'Barzakh' in Islamic theology?", opts:["The bridge over Hellfire","The Day of Judgment","The intermediate realm between death and resurrection","The scale of deeds"], ans:2, explain:"Barzakh is the intermediate realm or barrier between death and the Day of Resurrection where souls await."},
+    {q:"Which Surah is known as the 'Heart of the Quran'?", opts:["Surah Yasin","Surah Al-Baqarah","Surah Al-Fatiha","Surah Al-Mulk"], ans:0, explain:"Surah Yasin (Chapter 36) is referred to as the heart of the Quran in a hadith narrated by Ahmad and al-Tirmidhi."},
+    {q:"What is 'Tawarruk' in prayer?", opts:["The opening supplication","Sitting position in the last tashahhud with leg extended","The final salam","Raising hands at takbir"], ans:1, explain:"Tawarruk is the sitting position in the final tashahhud where the left leg is extended under the right."},
+    {q:"In Quranic sciences, 'Mutashabihat' refers to:", opts:["Clear and unambiguous verses","Verses whose precise meaning is known only to Allah","Rules of recitation","Verses revealed in Medina"], ans:1, explain:"Mutashabihat are ambiguous verses of the Quran whose precise meaning is known only to Allah, as stated in Surah Aal Imran 3:7."},
+    {q:"Which Islamic scholar founded the Hanbali school of thought?", opts:["Imam Abu Hanifa","Imam Malik","Imam al-Shafi'i","Imam Ahmad ibn Hanbal"], ans:3, explain:"Imam Ahmad ibn Hanbal (780–855 CE) founded the Hanbali madhab, one of the four major Sunni schools of jurisprudence."},
+    {q:"What is the 'Isnad' in hadith sciences?", opts:["The text/content of a hadith","The chain of narrators transmitting a hadith","The ruling derived from a hadith","The grade/authenticity of a hadith"], ans:1, explain:"The Isnad is the chain of narrators through whom a hadith was transmitted, used to verify its authenticity."},
+    {q:"What does the Quranic term 'Amanah' mean in its deepest sense?", opts:["Physical trust/deposit","The divine trust of moral responsibility given to humanity","Truthfulness","Brotherhood"], ans:1, explain:"Amanah refers to the divine trust or moral responsibility that Allah offered to the heavens and earth before humans accepted it (Quran 33:72)."},
+  ]
+};
+
+var pDiff = 'easy';
+var pQuestions = [];
+var pIndex = 0;
+var pScore = 0;
+var pStreak = 0;
+var pAnswered = false;
+
+function setPuzzleDiff(diff) {
+  pDiff = diff;
+  document.querySelectorAll('#panel-puzzle .diff-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelector('#panel-puzzle .diff-btn[data-diff="'+diff+'"]').classList.add('active');
+}
+
+function startPuzzle() {
+  pScore=0; pStreak=0; pIndex=0; pAnswered=false;
+  // shuffle a copy
+  pQuestions = PUZZLE_QUESTIONS[pDiff].slice().sort(function(){return Math.random()-.5;});
+  document.getElementById('p-score').textContent='0';
+  document.getElementById('p-streak').textContent='0';
+  document.getElementById('p-next-btn').style.display='none';
+  document.getElementById('p-explanation').classList.remove('show');
+  showPuzzleQ();
+}
+
+function showPuzzleQ() {
+  if(pIndex>=pQuestions.length){
+    showPuzzleResult(); return;
+  }
+  var q=pQuestions[pIndex];
+  pAnswered=false;
+  document.getElementById('p-q-num').textContent='Question '+(pIndex+1)+' of '+pQuestions.length;
+  document.getElementById('p-q-text').textContent=q.q;
+  var arabic=document.getElementById('p-q-arabic');
+  if(q.arabic){arabic.textContent=q.arabic;arabic.style.display='block';}
+  else arabic.style.display='none';
+  document.getElementById('p-explanation').classList.remove('show');
+  document.getElementById('p-next-btn').style.display='none';
+  document.getElementById('p-progress').style.width=((pIndex/pQuestions.length)*100)+'%';
+  document.getElementById('p-qnum').textContent=(pIndex+1);
+  for(var i=0;i<4;i++){
+    var btn=document.getElementById('opt-'+i);
+    btn.textContent=q.opts[i];
+    btn.className='puzzle-opt';
+    btn.disabled=false;
+  }
+}
+
+function answerPuzzle(chosen) {
+  if(pAnswered) return;
+  pAnswered=true;
+  var q=pQuestions[pIndex];
+  var correct=(chosen===q.ans);
+  // highlight options
+  for(var i=0;i<4;i++){
+    var btn=document.getElementById('opt-'+i);
+    btn.disabled=true;
+    if(i===q.ans) btn.classList.add('correct');
+    else if(i===chosen && !correct) btn.classList.add('wrong');
+  }
+  if(correct){
+    var pts = pDiff==='easy'?10:pDiff==='medium'?20:30;
+    pScore+=pts; pStreak++;
+    document.getElementById('p-score').textContent=pScore;
+    document.getElementById('p-streak').textContent=pStreak;
+  } else {
+    pStreak=0;
+    document.getElementById('p-streak').textContent='0';
+  }
+  var exp=document.getElementById('p-explanation');
+  exp.textContent=(correct?'✅ Correct! ':'❌ Not quite. ')+q.explain;
+  exp.classList.add('show');
+  document.getElementById('p-next-btn').style.display='inline-block';
+}
+
+function nextPuzzleQ() {
+  pIndex++;
+  if(pIndex>=pQuestions.length){ showPuzzleResult(); return; }
+  showPuzzleQ();
+}
+
+function showPuzzleResult() {
+  var total=pQuestions.length;
+  var pts = pDiff==='easy'?10:pDiff==='medium'?20:30;
+  var maxScore=total*pts;
+  var pct=Math.round((pScore/maxScore)*100);
+  var msgs={
+    0:"Keep studying the basics — every scholar started from zero! Try the Beginner level.",
+    1:"Good effort! Review the lessons and try again — you're making progress.",
+    2:"Well done! You have a solid foundation. Try a harder level!",
+    3:"Excellent! MashaAllah — your Islamic knowledge is impressive!"
+  };
+  var tier=pct<40?0:pct<60?1:pct<85?2:3;
+  var qDiv=document.getElementById('puzzle-question');
+  qDiv.innerHTML='<div style="width:100%"><div style="font-size:.8rem;color:var(--sub);margin-bottom:.5rem">Final Result</div><div style="font-size:3rem;font-weight:700;color:var(--gold)">'+pScore+' / '+maxScore+'</div><div style="color:var(--sub);margin:.5rem 0">'+pct+'% correct</div><div style="color:var(--g3);margin-top:.8rem;font-size:.95rem;line-height:1.5">'+msgs[tier]+'</div></div>';
+  document.getElementById('puzzle-options').style.display='none';
+  document.getElementById('p-explanation').classList.remove('show');
+  document.getElementById('p-next-btn').style.display='none';
+  document.getElementById('p-progress').style.width='100%';
+  // re-show options on restart
+  setTimeout(function(){document.getElementById('puzzle-options').style.display='';},100);
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ── TAB SWITCHING ───────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.game-panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('panel-'+name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// init
+startNewWordleGame();
+</script>
+</body>
+</html>
